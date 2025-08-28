@@ -28,6 +28,8 @@ const LLVM_INCLUDE_DIRECTORY: &str = env!("LLVM_INCLUDE_DIRECTORY");
 
 pub fn generate_dialect(input: DialectInput) -> Result<TokenStream, Box<dyn std::error::Error>> {
     let mut parser = TableGenParser::new();
+    let include_directory =
+        std::env::var("DIALECT_INCLUDE_DIRECTORY").unwrap_or(LLVM_INCLUDE_DIRECTORY.to_string());
 
     if let Some(source) = input.table_gen() {
         parser = parser.add_source(source).map_err(create_syn_error)?;
@@ -37,7 +39,10 @@ pub fn generate_dialect(input: DialectInput) -> Result<TokenStream, Box<dyn std:
         parser = parser.add_source_file(file);
     }
 
-    for path in input.include_directories().chain([LLVM_INCLUDE_DIRECTORY]) {
+    for path in input
+        .include_directories()
+        .chain([include_directory.as_str()])
+    {
         parser = parser.add_include_directory(path);
     }
 
@@ -48,7 +53,7 @@ pub fn generate_dialect(input: DialectInput) -> Result<TokenStream, Box<dyn std:
         ) {
             path.into()
         } else {
-            Path::new(LLVM_INCLUDE_DIRECTORY).join(path)
+            Path::new(&include_directory).join(path)
         };
 
         parser = parser.add_include_directory(&path.display().to_string());

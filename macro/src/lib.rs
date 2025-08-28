@@ -15,6 +15,11 @@ use syn::parse_macro_input;
 
 /// Generates a dialect module from a TableGen file.
 ///
+/// By default, it is expected that the directory specified by
+/// `include_directories` is inside the `include` directory in the speficied
+/// llvm build directory. This can be changed to a custom location by setting
+/// `DIALECT_INCLUDE_DIRECTORY`.
+/// 
 /// # Examples
 ///
 /// ```rust
