@@ -10,8 +10,6 @@ pub struct DialectInput {
     table_gen: Option<String>,
     // TODO Remove this field.
     td_file: Option<String>,
-    // TODO Remove this field.
-    include_directories: Vec<String>,
     files: Vec<String>,
     directories: Vec<String>,
 }
@@ -29,10 +27,6 @@ impl DialectInput {
         self.td_file.as_deref()
     }
 
-    pub fn include_directories(&self) -> impl Iterator<Item = &str> {
-        self.include_directories.iter().map(Deref::deref)
-    }
-
     pub fn files(&self) -> impl Iterator<Item = &str> {
         self.files.iter().map(Deref::deref)
     }
@@ -47,7 +41,6 @@ impl Parse for DialectInput {
         let mut name = None;
         let mut table_gen = None;
         let mut td_file = None;
-        let mut includes = vec![];
         let mut files = vec![];
         let mut directories = vec![];
 
@@ -56,9 +49,6 @@ impl Parse for DialectInput {
                 InputField::Name(field) => name = Some(field.value()),
                 InputField::TableGen(td) => table_gen = Some(td.value()),
                 InputField::TdFile(file) => td_file = Some(file.value()),
-                InputField::IncludeDirectories(field) => {
-                    includes = field.into_iter().map(|literal| literal.value()).collect()
-                }
                 InputField::Files(field) => {
                     files = field.into_iter().map(|literal| literal.value()).collect()
                 }
@@ -72,7 +62,6 @@ impl Parse for DialectInput {
             name: name.ok_or_else(|| input.error("dialect name required"))?,
             table_gen,
             td_file,
-            include_directories: includes,
             files,
             directories,
         })

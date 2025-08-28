@@ -37,9 +37,7 @@ pub fn generate_dialect(input: DialectInput) -> Result<TokenStream, Box<dyn std:
         parser = parser.add_source_file(file);
     }
 
-    for path in input.include_directories().chain([LLVM_INCLUDE_DIRECTORY]) {
-        parser = parser.add_include_directory(path);
-    }
+    parser = parser.add_include_directory(LLVM_INCLUDE_DIRECTORY);
 
     for path in input.directories() {
         let path = if matches!(
@@ -50,7 +48,7 @@ pub fn generate_dialect(input: DialectInput) -> Result<TokenStream, Box<dyn std:
         } else {
             Path::new(LLVM_INCLUDE_DIRECTORY).join(path)
         };
-
+        dbg!("Directory: {}", &path);
         parser = parser.add_include_directory(&path.display().to_string());
     }
 
